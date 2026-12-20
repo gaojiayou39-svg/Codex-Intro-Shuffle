@@ -1,0 +1,23 @@
+# Generated files and local playback history
+/dist/
+/build/
+**/logs/
+**/state/
+**/qa/
+**/self-test-error.txt
+*.pdb
+*.tmp
+*.bak
+*.lnk
+*.user
+*.log
+.vs/
+.vscode/
+Thumbs.db
+Desktop.ini
+
+# Keep personal clips local. Only the two release masters are tracked.
+*.mp4
+!portable/media/startup.mp4
+!portable/media/xinyuehu.mp4
+*.zip
