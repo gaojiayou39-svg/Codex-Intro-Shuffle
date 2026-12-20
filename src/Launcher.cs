@@ -18,8 +18,8 @@ using System.Windows.Threading;
 [assembly: AssemblyTitle("Codex Intro Shuffle")]
 [assembly: AssemblyProduct("Codex Intro Shuffle")]
 [assembly: AssemblyDescription("Windows 版 Codex 启动动画。支持洗牌播放、跳过和可选的本机 Prism 联动。")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyFileVersion("1.1.0.0")]
 
 namespace DragonCodexBoot {
  public sealed class Config {

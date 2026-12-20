@@ -24,8 +24,9 @@ $player = Join-Path $stage 'CodexIntroShuffle.exe'
 & $compiler @refs '/target:winexe' "/out:$player" "/win32icon:$root\assets\app.ico" "$root\src\Launcher.cs" "$root\src\ShuffleDeck.cs" "$root\src\SkipControl.cs"
 if ($LASTEXITCODE) { throw 'Launcher build failed' }
 
-# Copy only the two published films. Ignore any personal clips, logs or saved state.
-foreach ($name in @('startup.mp4','xinyuehu.mp4')) {
+# Keep personal clips, logs and playback history out of the distribution.
+$films = @('startup.mp4','xinyuehu.mp4','dania.mp4')
+foreach ($name in $films) {
     $film = Join-Path $portable "media\$name"
     if (!(Test-Path -LiteralPath $film -PathType Leaf)) { throw "Missing release clip: $name" }
     Copy-Item -LiteralPath $film -Destination "$stage\media\$name"
@@ -55,7 +56,8 @@ Copy-Item -LiteralPath $zip -Destination (Join-Path $dist $zipName) -Force
 [IO.File]::WriteAllText((Join-Path $dist "$zipName.sha256"),"$hash  $zipName"+[Environment]::NewLine,[Text.Encoding]::ASCII)
 if ($UpdatePortable) {
     Copy-Item -LiteralPath $player -Destination "$portable\CodexIntroShuffle.exe" -Force
-    $checks = foreach ($item in 'CodexIntroShuffle.exe','launcher.json','media/startup.mp4','media/xinyuehu.mp4') {
+    $items = @('CodexIntroShuffle.exe','launcher.json') + @($films | ForEach-Object { "media/$_" })
+    $checks = foreach ($item in $items) {
         (Get-FileHash -LiteralPath (Join-Path $portable $item) -Algorithm SHA256).Hash.ToLowerInvariant() + '  ' + $item
     }
     [IO.File]::WriteAllLines((Join-Path $portable 'SHA256SUMS.txt'),[string[]]$checks,[Text.Encoding]::ASCII)

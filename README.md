@@ -1,14 +1,16 @@
 # Codex Intro Shuffle
 
-在 Windows 上打开 Codex 时，先看一段 14 秒的《鸣潮》启动动画。首次随机选择爱弥斯或心月狐，此后两部轮流播放。点画面右上角的 **跳过** 或按 **Esc**，随时进入客户端。
+在 Windows 上打开 Codex 时，先看一段 14 秒的《鸣潮》启动动画。爱弥斯、心月狐和达妮娅每轮随机排序，每次启动播放一部。三部播完再洗牌，跨轮也不会连续播放同一部。点画面右上角的 **跳过** 或按 **Esc**，随时进入客户端。
 
 **[下载 Windows 完整包](https://github.com/gaojiayou39-svg/Codex-Intro-Shuffle/archive/refs/heads/main.zip)** · [查看校验值](portable/SHA256SUMS.txt) · [更换动画](#更换动画) · [从源码构建](#从源码构建)
 
-| 星瞳回眸 · 爱弥斯 | 心月狐 · 心 |
-| :---: | :---: |
-| [![爱弥斯回眸，右上方是星炬学院徽记](assets/startup.jpg)](portable/media/startup.mp4) | [![心月狐与红梅，右上方是梦州徽记](assets/xinyuehu.jpg)](portable/media/xinyuehu.mp4) |
+| 星瞳回眸 · 爱弥斯 | 心月狐 · 心 | 残星会/星炬学院 · 达妮娅 |
+| :---: | :---: | :---: |
+| [![爱弥斯回眸，右上方是星炬学院徽记](assets/startup.jpg)](portable/media/startup.mp4) | [![心月狐与红梅，右上方是梦州徽记](assets/xinyuehu.jpg)](portable/media/xinyuehu.mp4) | [![达妮娅眨眼微笑，右上方是残星会与星炬学院的徽记](assets/dania.jpg)](portable/media/dania.mp4) |
 
-两部动画均从线稿逐渐上色，接入带声音的 1080p 60 帧影片。片中保留了创作时的 ChatGPT 题字，启动器打开的是 **Codex 桌面客户端**。
+三部动画均从线稿逐渐上色，接入带声音的 1080p 60 帧影片。达妮娅篇采用慢放眨眼、片尾定格两秒的版本。片中保留了创作时的 ChatGPT 题字，启动器打开的是 **Codex 桌面客户端**。
+
+**从 1.0.0 升级**　如果只想添加新动画，可以单独[下载达妮娅的 MP4](https://github.com/gaojiayou39-svg/Codex-Intro-Shuffle/raw/refs/heads/main/portable/media/dania.mp4)，放入现有的 `portable\media` 文件夹。默认设置会自动识别。若自定义了 `Playlist`，请把 `"media/dania.mp4"` 加入列表。原有快捷方式和 Prism 设置可以继续使用。
 
 ## 第一次使用
 
@@ -51,9 +53,9 @@
 .\Build.ps1 -Test
 ```
 
-输出在 `dist\`，包含独立的 Windows ZIP 和对应的 SHA-256 文件。构建时只打包两部指定影片，忽略个人添加的影片、播放记录和日志。ZIP 内的可执行文件和 `media` 在同一层。
+输出在 `dist\`，包含独立的 Windows ZIP 和对应的 SHA-256 文件。构建时只打包三部指定影片，忽略个人添加的影片、播放记录和日志。ZIP 内的可执行文件和 `media` 在同一层。
 
-- `-MediaTest` 同时运行静音、离屏的 WPF 测试，覆盖两部影片解码、按键、点击和坏片回退。测试需要带 Windows 媒体组件的交互式桌面。
+- `-MediaTest` 同时运行静音、离屏的 WPF 测试，覆盖三部影片解码、按键、点击和坏片回退。测试需要带 Windows 媒体组件的交互式桌面。
 - `-UpdatePortable` 将新编译的程序和校验清单写回 `portable\`。默认构建不会覆盖该目录下的 EXE。
 - 运行 `portable\CodexIntroShuffle.exe --self-test` 只检查配置、文件和转场几何，并在 `portable\qa\self-test.json` 写入结果。不会打开 Codex 或消耗洗牌进度。
 

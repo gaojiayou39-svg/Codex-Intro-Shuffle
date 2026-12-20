@@ -16,7 +16,7 @@ using System.Windows.Threading;
 using DragonCodexBoot;
 
 public static class ShuffleTests {
- const string A="media/startup.mp4",B="media/xinyuehu.mp4";
+ const string A="media/startup.mp4",B="media/xinyuehu.mp4",C="media/dania.mp4";
  static int assertions=0;
  static void Assert(bool test,string reason){
    if(!test)throw new Exception("Check failed: "+reason);
@@ -126,6 +126,27 @@ public static class ShuffleTests {
     }finally{cfg.Playlist=priorList;}
     Console.WriteLine("Missing/invalid clips, repaired or non-writable state, single clip and larger bags OK");
  }
+ static void CheckBundled(string source,string root,Config cfg){
+    var clips=ShuffleDeck.ListClips(cfg,source);
+    Assert(clips.Length==3 && new HashSet<string>(clips).SetEquals(new[]{A,B,C}),"three bundled movies");
+    string sample=Make(root,"three");
+    foreach(var clip in clips)File.WriteAllText(Path.Combine(sample,clip),"fixture");
+    // An existing installation can have an unfinished two-clip round.
+    WriteState(sample,A,new[]{B});
+    string last=A;
+    for(int round=0;round<100;round++){
+      var seen=new HashSet<string>();
+      for(int i=0;i<3;i++){
+        var deck=new ShuffleDeck(sample,cfg,null);
+        Assert(deck.Available==3 && clips.Contains(deck.Current),"all three recognized");
+        Assert(last!=deck.Current && seen.Add(deck.Current),"no repeat in or across rounds");
+        last=deck.Current;
+        deck.MarkPlayed();
+      }
+      Assert(seen.SetEquals(clips),"each movie once in round "+round);
+    }
+    Console.WriteLine("Three bundled movies, upgrade and 100 shuffle rounds OK");
+ }
  static void WaitUntil(Func<bool> predicate,int timeoutMs,string label){
     if(predicate())return;
     var frame=new DispatcherFrame();var watch=Stopwatch.StartNew();bool success=false;
@@ -199,6 +220,7 @@ public static class ShuffleTests {
     var root=Path.Combine(test,"run-"+Path.GetRandomFileName());
     Console.WriteLine("Fixture: "+root);
     CheckList(root,cfg);
+    CheckBundled(source,root,cfg);
     if(args.Length<3 || args[2]!="--media"){
       Console.WriteLine("Assertions: "+assertions+". Media integration tests skipped.");
       return 0;
@@ -216,6 +238,9 @@ public static class ShuffleTests {
     Boot(sample,cfg,A,true,false,true);
     var log=Text(Path.Combine(sample,"logs","launcher.log"));
     Assert(log.Contains("media-failed:")&&!log.Contains("prism-helper")&&!log.Contains("app-launch-requested"),"isolated fallback");
+    var single=Make(root,"dania");
+    File.Copy(Path.Combine(source,C),Path.Combine(single,C));
+    Boot(single,cfg,C,false,false,false);
     app.Shutdown();
     Console.WriteLine("Assertions: "+assertions+". No real windows, live state or settings touched.");
     return 0;

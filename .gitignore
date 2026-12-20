@@ -16,8 +16,9 @@
 Thumbs.db
 Desktop.ini
 
-# Keep personal clips local. Only the two release masters are tracked.
+# Keep personal clips local. Only the bundled animations are tracked.
 *.mp4
 !portable/media/startup.mp4
 !portable/media/xinyuehu.mp4
+!portable/media/dania.mp4
 *.zip
