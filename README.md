@@ -1,5 +1,7 @@
 # Codex Intro Shuffle
 
+[![GitHub Releases 累计下载量](https://img.shields.io/github/downloads/gaojiayou39-svg/Codex-Intro-Shuffle/total?style=for-the-badge&color=8A2BE2)](https://github.com/gaojiayou39-svg/Codex-Intro-Shuffle/releases)
+
 在 Windows 上打开 Codex 时，先看一段 14 秒的《鸣潮》启动动画。爱弥斯、心月狐、达妮娅和安娜每次出场一位。默认洗牌播放，也可以自定顺序或固定播放最喜欢的一部。点画面右上角的 **跳过** 或按 **Esc**，随时进入客户端。
 
 **[下载 Windows 完整包](https://github.com/gaojiayou39-svg/Codex-Intro-Shuffle/archive/refs/heads/main.zip)** · [查看校验值](portable/SHA256SUMS.txt) · [更换动画](#更换动画) · [从源码构建](#从源码构建)
