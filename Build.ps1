@@ -21,11 +21,11 @@ $refs = @('/nologo','/optimize+','/platform:anycpu','/codepage:65001','/utf8outp
 [void][IO.Directory]::CreateDirectory("$stage\media")
 [void][IO.Directory]::CreateDirectory($dist)
 $player = Join-Path $stage 'CodexIntroShuffle.exe'
-& $compiler @refs '/target:winexe' "/out:$player" "/win32icon:$root\assets\app.ico" "$root\src\Launcher.cs" "$root\src\ShuffleDeck.cs" "$root\src\SkipControl.cs"
+& $compiler @refs '/target:winexe' "/out:$player" "/win32icon:$root\assets\app.ico" "$root\src\Launcher.cs" "$root\src\Options.cs" "$root\src\ShuffleDeck.cs" "$root\src\SkipControl.cs"
 if ($LASTEXITCODE) { throw 'Launcher build failed' }
 
 # Keep personal clips, logs and playback history out of the distribution.
-$films = @('startup.mp4','xinyuehu.mp4','dania.mp4')
+$films = @('startup.mp4','xinyuehu.mp4','dania.mp4','anna.mp4')
 foreach ($name in $films) {
     $film = Join-Path $portable "media\$name"
     if (!(Test-Path -LiteralPath $film -PathType Leaf)) { throw "Missing release clip: $name" }

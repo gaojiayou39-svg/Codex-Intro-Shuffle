@@ -1,16 +1,24 @@
 # Codex Intro Shuffle
 
-在 Windows 上打开 Codex 时，先看一段 14 秒的《鸣潮》启动动画。爱弥斯、心月狐和达妮娅每轮随机排序，每次启动播放一部。三部播完再洗牌，跨轮也不会连续播放同一部。点画面右上角的 **跳过** 或按 **Esc**，随时进入客户端。
+在 Windows 上打开 Codex 时，先看一段 14 秒的《鸣潮》启动动画。爱弥斯、心月狐、达妮娅和安娜每次出场一位。默认洗牌播放，也可以自定顺序或固定播放最喜欢的一部。点画面右上角的 **跳过** 或按 **Esc**，随时进入客户端。
 
 **[下载 Windows 完整包](https://github.com/gaojiayou39-svg/Codex-Intro-Shuffle/archive/refs/heads/main.zip)** · [查看校验值](portable/SHA256SUMS.txt) · [更换动画](#更换动画) · [从源码构建](#从源码构建)
 
-| 星瞳回眸 · 爱弥斯 | 心月狐 · 心 | 残星会/星炬学院 · 达妮娅 |
-| :---: | :---: | :---: |
-| [![爱弥斯回眸，右上方是星炬学院徽记](assets/startup.jpg)](portable/media/startup.mp4) | [![心月狐与红梅，右上方是梦州徽记](assets/xinyuehu.jpg)](portable/media/xinyuehu.mp4) | [![达妮娅眨眼微笑，右上方是残星会与星炬学院的徽记](assets/dania.jpg)](portable/media/dania.mp4) |
+| 星瞳回眸 · 爱弥斯 | 心月狐 · 心 | 残星会/星炬学院 · 达妮娅 | 新联邦 · 安娜 |
+| :---: | :---: | :---: | :---: |
+| [![爱弥斯回眸，右上方是星炬学院徽记](assets/startup.jpg)](portable/media/startup.mp4) | [![心月狐与红梅，右上方是梦州徽记](assets/xinyuehu.jpg)](portable/media/xinyuehu.mp4) | [![达妮娅眨眼微笑，右上方是残星会与星炬学院的徽记](assets/dania.jpg)](portable/media/dania.mp4) | [![安娜与新联邦徽记](assets/anna.jpg)](portable/media/anna.mp4) |
 
-三部动画均从线稿逐渐上色，接入带声音的 1080p 60 帧影片。达妮娅篇采用慢放眨眼、片尾定格两秒的版本。片中保留了创作时的 ChatGPT 题字，启动器打开的是 **Codex 桌面客户端**。
+四部动画均从线稿逐渐上色，接入带声音的 1080p 60 帧影片。达妮娅篇采用慢放眨眼、片尾定格两秒的版本。片中保留了创作时的 ChatGPT 题字，启动器打开的是 **Codex 桌面客户端**。
 
-**从 1.0.0 升级**　如果只想添加新动画，可以单独[下载达妮娅的 MP4](https://github.com/gaojiayou39-svg/Codex-Intro-Shuffle/raw/refs/heads/main/portable/media/dania.mp4)，放入现有的 `portable\media` 文件夹。默认设置会自动识别。若自定义了 `Playlist`，请把 `"media/dania.mp4"` 加入列表。原有快捷方式和 Prism 设置可以继续使用。
+**升级到 1.2.0**　退出启动器，解压新版，将 portable 下的 CodexIntroShuffle.exe 和 media/anna.mp4 复制到旧版的对应位置。保留原有的 launcher.json 和快捷方式。如果你手动指定了 Playlist，请把 "media/anna.mp4" 加入列表。
+
+## 播放设置
+
+动画播放时点右上角的 **播放设置** 或按 **F2**。也可以按住 **Shift** 双击启动器快捷方式，只打开设置窗口。点击 **保存** 后，下次启动生效。
+
+- **洗牌播放**　每轮各播一次，换轮时避开上一部。
+- **自定顺序**　选中动画，点 **上移** 或 **下移**。调整后从第一部开始，每次启动前进一部，播完末部回到第一部。
+- **单部循环**　选中一部，每次启动只播放它一次。
 
 ## 第一次使用
 
@@ -24,9 +32,9 @@
 
 直接向 `portable\media\` 添加 MP4 即可。建议使用 16∶9 的 H.264 视频和 AAC 音轨。程序只读取这一层目录，下一次启动会重新检查片单。
 
-- **两部及以上**　每轮打乱顺序，各播放一次。新一轮首部会避开上一轮末部，主动跳过也计入本轮。
+- **洗牌模式下有两部及以上**　每轮打乱顺序，各播放一次。新一轮首部会避开上一轮末部，主动跳过也计入本轮。
 - **只有一部**　每次播放同一部。打不开的文件会被略过，没有可播放的影片时直接交给客户端。
-- **重置顺序**　退出启动器后，可删除 `portable\state\shuffle.json`。播放状态和诊断日志只保存在本机的 `state` 和 `logs` 目录。
+- **重置洗牌进度**　退出启动器后，可删除 `portable\state\shuffle.json`。播放偏好、进度和诊断日志只保存在本机的 `state` 和 `logs` 目录。
 
 ## 常用设置
 
@@ -53,9 +61,9 @@
 .\Build.ps1 -Test
 ```
 
-输出在 `dist\`，包含独立的 Windows ZIP 和对应的 SHA-256 文件。构建时只打包三部指定影片，忽略个人添加的影片、播放记录和日志。ZIP 内的可执行文件和 `media` 在同一层。
+输出在 `dist\`，包含独立的 Windows ZIP 和对应的 SHA-256 文件。构建时只打包四部指定影片，忽略个人添加的影片、播放记录和日志。ZIP 内的可执行文件和 `media` 在同一层。
 
-- `-MediaTest` 同时运行静音、离屏的 WPF 测试，覆盖三部影片解码、按键、点击和坏片回退。测试需要带 Windows 媒体组件的交互式桌面。
+- `-MediaTest` 同时运行静音、离屏的 WPF 测试，覆盖四部影片解码、按键、点击和坏片回退。测试需要带 Windows 媒体组件的交互式桌面。
 - `-UpdatePortable` 将新编译的程序和校验清单写回 `portable\`。默认构建不会覆盖该目录下的 EXE。
 - 运行 `portable\CodexIntroShuffle.exe --self-test` 只检查配置、文件和转场几何，并在 `portable\qa\self-test.json` 写入结果。不会打开 Codex 或消耗洗牌进度。
 

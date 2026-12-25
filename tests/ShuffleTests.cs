@@ -128,7 +128,7 @@ public static class ShuffleTests {
  }
  static void CheckBundled(string source,string root,Config cfg){
     var clips=ShuffleDeck.ListClips(cfg,source);
-    Assert(clips.Length==3 && new HashSet<string>(clips).SetEquals(new[]{A,B,C}),"three bundled movies");
+    Assert(clips.Length==4 && new HashSet<string>(clips).SetEquals(new[]{A,B,C,"media/anna.mp4"}),"four bundled movies");
     string sample=Make(root,"three");
     foreach(var clip in clips)File.WriteAllText(Path.Combine(sample,clip),"fixture");
     // An existing installation can have an unfinished two-clip round.
@@ -136,16 +136,27 @@ public static class ShuffleTests {
     string last=A;
     for(int round=0;round<100;round++){
       var seen=new HashSet<string>();
-      for(int i=0;i<3;i++){
+      for(int i=0;i<4;i++){
         var deck=new ShuffleDeck(sample,cfg,null);
-        Assert(deck.Available==3 && clips.Contains(deck.Current),"all three recognized");
+        Assert(deck.Available==4 && clips.Contains(deck.Current),"all four recognized");
         Assert(last!=deck.Current && seen.Add(deck.Current),"no repeat in or across rounds");
         last=deck.Current;
         deck.MarkPlayed();
       }
       Assert(seen.SetEquals(clips),"each movie once in round "+round);
     }
-    Console.WriteLine("Three bundled movies, upgrade and 100 shuffle rounds OK");
+    var prefs=Preferences.Read(sample,cfg);
+    prefs.Mode="order";prefs.Order=clips.Reverse().ToArray();prefs.Save(sample,cfg);
+    foreach(string key in prefs.Order.Concat(prefs.Order)){
+      var d=new ShuffleDeck(sample,cfg,null);
+      Assert(d.Current==key,"ordered playback");d.MarkPlayed();
+    }
+    prefs.Mode="single";prefs.Single="media/anna.mp4";prefs.Save(sample,cfg);
+    for(int n=0;n<5;n++){
+      var d=new ShuffleDeck(sample,cfg,null);
+      Assert(d.Current==prefs.Single,"single playback");d.MarkPlayed();
+    }
+    Console.WriteLine("Custom order, single playback, four bundled movies, upgrade and 100 shuffle rounds OK");
  }
  static void WaitUntil(Func<bool> predicate,int timeoutMs,string label){
     if(predicate())return;
@@ -177,7 +188,7 @@ public static class ShuffleTests {
     int shown=0,closed=0;w.Loaded+=delegate{shown++;};w.Closed+=delegate{closed++;};
     var grid=(Grid)w.Content;w.Content=null;
     var layer=grid.Children.OfType<Viewbox>().Single();
-    var button=((Grid)layer.Child).Children.OfType<Button>().Single();
+    var button=((Grid)layer.Child).Children.OfType<Button>().Single(b=>AutomationProperties.GetName(b)=="跳过");
     var media=grid.Children.OfType<MediaElement>().Single();
     media.IsMuted=true;media.Volume=0; // Never open a visible window or play system audio.
     Assert(AutomationProperties.GetName(button)=="跳过","installed skip control");
@@ -241,6 +252,9 @@ public static class ShuffleTests {
     var single=Make(root,"dania");
     File.Copy(Path.Combine(source,C),Path.Combine(single,C));
     Boot(single,cfg,C,false,false,false);
+    var anna=Make(root,"anna");
+    File.Copy(Path.Combine(source,"media/anna.mp4"),Path.Combine(anna,"media/anna.mp4"));
+    Boot(anna,cfg,"media/anna.mp4",true,false,false);
     app.Shutdown();
     Console.WriteLine("Assertions: "+assertions+". No real windows, live state or settings touched.");
     return 0;

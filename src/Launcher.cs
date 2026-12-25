@@ -17,9 +17,9 @@ using System.Windows.Threading;
 
 [assembly: AssemblyTitle("Codex Intro Shuffle")]
 [assembly: AssemblyProduct("Codex Intro Shuffle")]
-[assembly: AssemblyDescription("Windows 版 Codex 启动动画。支持洗牌播放、跳过和可选的本机 Prism 联动。")]
-[assembly: AssemblyVersion("1.1.0.0")]
-[assembly: AssemblyFileVersion("1.1.0.0")]
+[assembly: AssemblyDescription("Windows 版 Codex 启动动画。支持洗牌播放、自定顺序、单部循环、跳过和可选的本机 Prism 联动。")]
+[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyFileVersion("1.2.0.0")]
 
 namespace DragonCodexBoot {
  public sealed class Config {
@@ -497,6 +497,13 @@ namespace DragonCodexBoot {
    try {
     // Headless checks exit before any desktop API or media window is constructed.
     if(args.Contains("--self-test"))return SelfTest(root);
+    if(args.Contains("--settings") || (System.Windows.Forms.Control.ModifierKeys & System.Windows.Forms.Keys.Shift)!=0){
+     bool first;
+     using(var gate=new Mutex(true,"Local\\StarTorchPlaybackOptions",out first)){
+      if(first)new OptionsWindow(root,ReadConfig(root)).ShowDialog();
+     }
+     return 0;
+    }
     bool owns;using(Mutex mutex=new Mutex(true,"Local\\DragonCodexBoot",out owns)) {
      if(!owns)return 0;
      Config c=ReadConfig(root);

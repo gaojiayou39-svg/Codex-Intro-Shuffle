@@ -48,6 +48,23 @@ namespace StarTorch {
      Width=14,Height=12,Margin=new Thickness(7,0,0,0),VerticalAlignment=VerticalAlignment.Center};
    line.Children.Add(label);line.Children.Add(symbol);body.Child=line;button.Content=body;
    reference.Children.Add(button);
+   var settings=new Button{Template=button.Template,Width=110,Height=48,Margin=new Thickness(0,12,108,0),
+    HorizontalAlignment=HorizontalAlignment.Right,VerticalAlignment=VerticalAlignment.Top,Cursor=Cursors.Hand,
+    ToolTip="播放设置  (F2)    按住 Shift 双击快捷方式也可打开"};
+   var pill=new Border{Width=99,Height=32,CornerRadius=body.CornerRadius,BorderThickness=body.BorderThickness,
+    Background=body.Background,BorderBrush=body.BorderBrush,Child=new TextBlock{Text="播放设置",FontFamily=label.FontFamily,
+     FontSize=15,Foreground=Brushes.White,HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Center}};
+   settings.Content=pill;
+   AutomationProperties.SetName(settings,"播放设置");
+   settings.MouseEnter+=delegate{pill.Background=Brush(237,52,32,65);};
+   settings.MouseLeave+=delegate{pill.Background=Brush(168,23,15,41);};
+   reference.Children.Add(settings);
+   Action open=delegate{
+    try{System.Diagnostics.Process.Start(System.Reflection.Assembly.GetExecutingAssembly().Location,"--settings");}
+    catch(Exception e){MessageBox.Show(host,e.Message,"播放设置");}
+   };
+   settings.Click+=delegate{open();};
+   host.PreviewKeyDown+=delegate(object sender,KeyEventArgs e){if(e.Key==Key.F2){e.Handled=true;if(!e.IsRepeat)open();}};
    var slide=new TranslateTransform();symbol.RenderTransform=slide;
    Action refresh=delegate {
     bool accent=button.IsMouseOver||button.IsKeyboardFocusWithin;

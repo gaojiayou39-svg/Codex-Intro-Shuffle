@@ -10,6 +10,7 @@ namespace DragonCodexBoot {
  // throughout a real launch. Probes, background checks and duplicate clicks
  // never write the bag. Only an opened video or an explicit skip counts.
  public sealed class PlaybackState {
+  public string Plan {get;set;}
   public int Version {get;set;}
   public string[] Pool {get;set;}
   public string Last {get;set;}
@@ -22,7 +23,7 @@ namespace DragonCodexBoot {
   private readonly string file;
   private readonly List<string> pool=new List<string>();
   private readonly List<string> bag=new List<string>();
-  private string last;
+  private string last,plan;
   private bool committed;
   public string Current {get {return bag.Count==0 ? null : bag[0];}}
   public int Available {get {return pool.Count;}}
@@ -66,6 +67,21 @@ namespace DragonCodexBoot {
     log("media-unavailable "+key);
    }
    if(pool.Count==0)return;
+   var p=Preferences.Read(root,c);
+   if(p.Mode!="shuffle"){
+    plan=p.Id;
+    file=Path.Combine(root,"state",p.Mode+".json");
+    var seq=p.Order.Where(x=>pool.Contains(x,Names)).ToList();
+    int start=0;
+    if(p.Mode=="single")start=Math.Max(0,seq.IndexOf(p.Single));
+    else try{
+     if(File.Exists(file)&&new FileInfo(file).Length<65536){
+      var prev=new JavaScriptSerializer().Deserialize<PlaybackState>(File.ReadAllText(file));
+      if(prev!=null && prev.Plan==plan)start=seq.IndexOf(prev.Last)+1;
+     }
+    }catch(Exception){log("order reset");}
+    bag.AddRange(seq.Skip(start));bag.AddRange(seq.Take(start));return;
+   }
    Restore();
    Refill();
   }
@@ -76,7 +92,7 @@ namespace DragonCodexBoot {
     if(info.Length>65536)return;
     var saved=new JavaScriptSerializer().Deserialize<PlaybackState>(File.ReadAllText(file));
     if(saved==null || saved.Version!=1)return;
-    // Persisted names are only keys. The live pool supplies all playback paths.
+    // Persisted names are only keys. Playback always uses a path from the configuration.
     last=pool.Find(x=>Names.Equals(x,saved.Last));
     if(last==null || saved.Pool==null || saved.Remaining==null ||
        !pool.SequenceEqual(saved.Pool,Names) || saved.Remaining.Length>=pool.Count)return;
@@ -107,7 +123,7 @@ namespace DragonCodexBoot {
   public void MarkPlayed(){
    if(committed || Current==null)return;
    committed=true;
-   var state=new PlaybackState{Version=1,Pool=pool.ToArray(),Last=Current,Remaining=bag.Skip(1).ToArray()};
+   var state=new PlaybackState{Plan=plan,Version=1,Pool=pool.ToArray(),Last=Current,Remaining=bag.Skip(1).ToArray()};
    // Keep the temp name no longer than shuffle.json, even in deeply nested installs.
    string temp=Path.Combine(Path.GetDirectoryName(file),Path.ChangeExtension(Path.GetRandomFileName(),".tmp"));
    bool created=false;
